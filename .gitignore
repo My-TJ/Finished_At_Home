@@ -1,0 +1,29 @@
+node_modules/
+.env
+.env.*
+!.env.development
+!.env.test
+config/*.local.env
+*.secret
+
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# generated native folders
+/ios
+/android
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# IDE and OS files
+.vscode/
+.idea/
+.DS_Store
