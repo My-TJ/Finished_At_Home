@@ -1,0 +1,13 @@
+node_modules/
+.env
+
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# generated native folders
+/ios
+/android
+
