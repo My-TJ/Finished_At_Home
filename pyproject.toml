@@ -4,4 +4,13 @@ version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.14"
-dependencies = []
+dependencies = [
+    "email-validator>=2.4.0", # Validates e-mails
+    "fastapi>=0.169.0", # The API framework
+    "httpx>=0.29.0", # Tests
+    "pydantic-settings>=2.16.4", # Reads settings
+    "pymongo>=4.20.3", # The official mongoDB driver
+    "pytest>=9.2.0", # Tests
+    "python-multipart>=0.0.37", # Reads the login form
+    "uvicorn>=0.58.0", # The server that runs it
+]
