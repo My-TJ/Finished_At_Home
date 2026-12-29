@@ -1,15 +1,15 @@
 import hashlib
 import secrets
 from datetime import timedelta
-#import jwt
+import jwt
 from fastapi import Depends, HTTPException
 from fastapi.security import OAuth2PasswordBearer
-#from pwdlib import PasswordHash
+from pwdlib import PasswordHash
 from pymongo.database import Database
 from .config import settings
 from .db import get_db, now
 
-hasher = ""#PasswordHash.recommended() # Argon2id
+hasher = PasswordHash.recommended() # Argon2id
 bearer = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login")
 
 def fail(status: int, code: str, message: str) -> HTTPException:
