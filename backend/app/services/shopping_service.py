@@ -7,8 +7,8 @@ from pymongo import ReturnDocument
 from pymongo.database import Database
 from pymongo.errors import DuplicateKeyError
 
-from .db import client, new_id, now
-from .security import fail
+from ..core.security import fail
+from ..database.connection import client, new_id, now
 
 
 def normalize(name: str) -> str:

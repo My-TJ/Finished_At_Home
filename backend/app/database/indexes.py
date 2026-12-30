@@ -1,20 +1,8 @@
-"""The connection, the indexes (our database rules) and two small helpers."""
-import uuid
-from datetime import datetime, timezone
-from pymongo import ASCENDING, MongoClient
+"""Database index definitions."""
+
+from pymongo import ASCENDING
 from pymongo.database import Database
-from .config import settings
 
-client = MongoClient(settings.mongo_url, tz_aware=True)
-
-def get_db() -> Database:
-    return client[settings.mongo_db]
-
-def new_id() -> str:
-    return str(uuid.uuid4())
-
-def now() -> datetime:
-    return datetime.now(timezone.utc)
 
 def ensure_indexes(db: Database) -> None:
     """Safe to run at every start. MongoDB refuses duplicates for us."""
