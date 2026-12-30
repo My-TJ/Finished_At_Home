@@ -27,6 +27,3 @@ venv/
 .vscode/
 .idea/
 .DS_Store
-
-# Completion Tasks
-COMPLETION_TASKS.md
