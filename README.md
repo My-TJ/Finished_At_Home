@@ -16,32 +16,34 @@ Whenever someone notices that an item has finished or is almost finished, they c
 
 # 📖 Table of Contents
 
-1. [About the Project](#-about-the-project)
-2. [The Problem We Are Solving](#-the-problem-we-are-solving)
-3. [How the Application Works](#-how-the-application-works)
-4. [Application Users and Roles](#-application-users-and-roles)
-5. [Main Features](#-main-features)
-6. [Technologies Used](#-technologies-used)
-7. [Software to Install](#-software-to-install)
-8. [Computer Requirements](#-computer-requirements)
-9. [Project Architecture](#-project-architecture)
-10. [Project Folder Structure](#-project-folder-structure)
-11. [Database Design](#-database-design)
-12. [Backend Installation](#-backend-installation-and-setup)
-13. [MongoDB Installation and Configuration](#-mongodb-installation-and-configuration)
-14. [Frontend Installation](#-frontend-installation-and-setup)
-15. [Environment Variables](#-environment-variables)
-16. [API Endpoints](#-api-endpoints)
-17. [How the Different Parts Communicate](#-how-the-different-parts-communicate)
-18. [Application Security](#-application-security)
-19. [Testing](#-testing-the-application)
-20. [Development Roadmap](#-development-roadmap)
-21. [Deployment](#-deployment)
-22. [Common Problems and Solutions](#-common-problems-and-solutions)
-23. [Important Development Rules](#-important-development-rules)
-24. [Useful Learning Resources](#-useful-learning-resources)
+1. [About the Project](#about-the-project)
+2. [The Problem We Are Solving](#the-problem-we-are-solving)
+3. [How the Application Works](#how-the-application-works)
+4. [Application Users and Roles](#application-users-and-roles)
+5. [Main Features](#main-features)
+6. [Technologies Used](#technologies-used)
+7. [Software to Install](#software-to-install)
+8. [Computer Requirements](#computer-requirements)
+9. [Project Architecture](#project-architecture)
+10. [Project Folder Structure](#project-folder-structure)
+11. [Database Design](#database-design)
+12. [Backend Installation](#backend-installation)
+13. [MongoDB Installation and Configuration](#mongodb-installation-and-configuration)
+14. [Frontend Installation](#frontend-installation)
+15. [Environment Variables](#environment-variables)
+16. [API Endpoints](#api-endpoints)
+17. [How the Different Parts Communicate](#how-the-different-parts-communicate)
+18. [Application Security](#application-security)
+19. [Testing](#testing)
+20. [Development Roadmap](#development-roadmap)
+21. [Deployment](#deployment)
+22. [Common Problems and Solutions](#common-problems-and-solutions)
+23. [Important Development Rules](#important-development-rules)
+24. [Useful Learning Resources](#useful-learning-resources)
 
 ---
+
+<a id="about-the-project"></a>
 
 # 1. 📱 About the Project
 
@@ -91,6 +93,8 @@ Prices will initially be recorded in FCFA.
 
 ---
 
+<a id="the-problem-we-are-solving"></a>
+
 # 2. 🎯 The Problem We Are Solving
 
 Many families experience problems when managing household supplies.
@@ -115,6 +119,8 @@ Instead of relying on memory or verbal communication, everyone uses the same sho
 The application automatically organizes the reported items and keeps records of completed purchases.
 
 ---
+
+<a id="how-the-application-works"></a>
 
 # 3. 🔄 How the Application Works
 
@@ -190,6 +196,8 @@ This allows the family to understand its shopping activities over time.
 
 ---
 
+<a id="application-users-and-roles"></a>
+
 # 4. 👨‍👩‍👧 Application Users and Roles
 
 The application has two main household roles.
@@ -253,6 +261,8 @@ A Child cannot manage household settings, add or edit household items, or mark i
 **Important:** These permissions represent the proposed design. The development team should confirm them before implementation.
 
 ---
+
+<a id="main-features"></a>
 
 # 5. ✨ Main Features
 
@@ -392,6 +402,8 @@ These features are planned enhancements and should not delay the first working v
 
 ---
 
+<a id="technologies-used"></a>
+
 # 6. 🛠️ Technologies Used
 
 The application has three main technical parts.
@@ -476,6 +488,8 @@ For this project, we will use PyMongo to communicate with MongoDB from Python.
 | Expo Go              | Allows developers to test the mobile application on a physical phone. |
 
 ---
+
+<a id="software-to-install"></a>
 
 # 7. 💻 Software to Install
 
@@ -654,6 +668,8 @@ For native Android development, install a compatible JDK. React Native's current
 
 ---
 
+<a id="computer-requirements"></a>
+
 # 8. 🖥️ Computer Requirements
 
 The following are practical development recommendations, not strict minimum requirements from the technology providers.
@@ -670,6 +686,8 @@ The following are practical development recommendations, not strict minimum requ
 A computer with 16 GB RAM is preferable because VS Code, Android Studio, an emulator, a browser and the backend may run simultaneously.
 
 ---
+
+<a id="project-architecture"></a>
 
 # 9. 🏗️ Project Architecture
 
@@ -744,6 +762,8 @@ The backend is responsible for deciding whether an action is allowed.
 MongoDB is responsible for storing information.
 
 ---
+
+<a id="project-folder-structure"></a>
 
 # 10. 📂 Project Folder Structure
 
@@ -882,6 +902,8 @@ Contains functions responsible for communicating with the backend API.
 Contains TypeScript types and interfaces.
 
 ---
+
+<a id="database-design"></a>
 
 # 11. 🗄️ Database Design – MongoDB
 
@@ -1091,6 +1113,8 @@ For duplicate active requests, use a suitable unique partial index or another at
 
 ---
 
+<a id="backend-installation"></a>
+
 # 12. 🐍 Backend Installation and Setup
 
 We will use Python and FastAPI.
@@ -1237,6 +1261,8 @@ This documentation allows developers to test API endpoints directly from a brows
 
 ---
 
+<a id="mongodb-installation-and-configuration"></a>
+
 # 13. 🍃 MongoDB Installation and Configuration
 
 There are two ways to use MongoDB.
@@ -1323,6 +1349,8 @@ The local database is useful for development and learning.
 However, other team members will not automatically have access to your local database.
 
 ---
+
+<a id="frontend-installation"></a>
 
 # 14. 📲 Frontend Installation and Setup
 
@@ -1454,6 +1482,8 @@ Your firewall must also allow the connection.
 
 ---
 
+<a id="environment-variables"></a>
+
 # 15. 🔐 Environment Variables
 
 Environment variables are used to store configuration and sensitive information.
@@ -1520,6 +1550,8 @@ Replace the IP address according to the testing environment.
 Remember that Expo public environment variables are visible in the application bundle. Never put database passwords, JWT signing secrets or private API keys in frontend environment variables.
 
 ---
+
+<a id="api-endpoints"></a>
 
 # 16. 🌐 API Endpoints
 
@@ -1638,6 +1670,8 @@ The backend should:
 
 ---
 
+<a id="how-the-different-parts-communicate"></a>
+
 # 17. 🔗 How the Different Parts Communicate
 
 It is important for every team member to understand this process.
@@ -1681,6 +1715,8 @@ This is how all the major features will work.
 **Important:** The frontend should never connect directly to MongoDB. All database operations must go through the backend.
 
 ---
+
+<a id="application-security"></a>
 
 # 18. 🔒 Application Security
 
@@ -1729,6 +1765,8 @@ The backend must also reject a Child who tries to send a purchase request direct
 - Define account deletion and household membership policies.
 
 ---
+
+<a id="testing"></a>
 
 # 19. 🧪 Testing the Application
 
@@ -1822,6 +1860,8 @@ If this process works correctly, the application's main workflow is functioning.
 
 ---
 
+<a id="development-roadmap"></a>
+
 # 20. 🗓️ Development Roadmap
 
 We should not try to build every feature at once.
@@ -1900,6 +1940,8 @@ Only after the core application is stable should we implement:
 
 ---
 
+<a id="deployment"></a>
+
 # 21. 🚀 Deployment
 
 Deployment means making the application available outside the developers' computers.
@@ -1967,6 +2009,8 @@ The application can then be distributed through an appropriate Android distribut
 Before publishing, verify current Google Play requirements and testing policies.
 
 ---
+
+<a id="common-problems-and-solutions"></a>
 
 # 22. 🛠️ Common Problems and Solutions
 
@@ -2057,6 +2101,8 @@ pip install -r requirements.txt
 
 ---
 
+<a id="important-development-rules"></a>
+
 # 23. 📌 Important Development Rules
 
 Every team member must follow these rules.
@@ -2128,6 +2174,8 @@ Recommended branches:
 - `feature/purchases` – Purchase functionality.
 
 ---
+
+<a id="useful-learning-resources"></a>
 
 # 24. 📚 Useful Learning Resources
 
