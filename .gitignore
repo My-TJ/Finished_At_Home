@@ -1,6 +1,6 @@
 node_modules/
 .env
-.env.*
+!.env.*
 !.env.development
 !.env.test
 config/*.local.env
@@ -27,3 +27,8 @@ venv/
 .vscode/
 .idea/
 .DS_Store
+
+# Completion Tasks
+COMPLETION_TASKS.md
+
+.vscode/
