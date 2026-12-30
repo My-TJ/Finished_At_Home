@@ -44,7 +44,7 @@ def read_token(token: str, kind: str) -> str:
 
 def current_user(token: str = Depends(bearer), db: Database = Depends(get_db)) -> dict:
     user = db.users.find_one({"_id": read_token(token, "access")})
-    if user is None:
+    if user is None or user["password_hash"] == "deleted":
         raise fail(401, "INVALID_TOKEN", "Please log in again.")
     return user
 
