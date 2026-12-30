@@ -33,6 +33,13 @@ async def connect_to_database():
         print("Successfully connected to MongoDB Atlas!")
 
         await database.households.create_index("code", unique=True,)
+        await database.houseHoldMembers.create_index(
+            [
+                ("household_id", 1),
+                ("user_id", 1),
+            ],
+            unique=True,
+        )
 
     except Exception as error:
         if client:

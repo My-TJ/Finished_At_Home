@@ -7,6 +7,7 @@ from database.connection import (
     connect_to_database,
     close_database_connection
 )
+from routes.house_hold_member import router as house_hold_member_router
 
 
 @asynccontextmanager
@@ -32,3 +33,8 @@ async def root():
 from routes.household import router as household_router
 
 app.include_router(household_router, prefix="/api/v1")
+
+app.include_router(
+    house_hold_member_router,
+    prefix="/api/v1",
+)
