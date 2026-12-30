@@ -62,7 +62,7 @@ def report(db: Database, user: dict, household_id: str, item_id: str, status: st
     same_tap = {"$elemMatch": {"user_id": user["_id"], "key": key}}
 
     # Repeated taps and retries for the same idempotency key return the existing line.
-    existing = db.requests.find_one({"item_id": item_id, "household_id": household_id, "active": True, "reports": same_tap})
+    existing = db.requests.find_one({"item_id": item_id, "household_id": household_id, "reports": same_tap})
     if existing:
         return entry(db, existing)
 
