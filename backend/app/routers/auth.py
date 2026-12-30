@@ -1,3 +1,5 @@
+from datetime import datetime, timezone
+
 from fastapi import APIRouter, Depends
 from fastapi.security import OAuth2PasswordRequestForm
 from pymongo.database import Database
@@ -36,7 +38,10 @@ def login(form: OAuth2PasswordRequestForm = Depends(), db: Database = Depends(ge
 
 @router.post("/refresh")
 def refresh(data: schemas.RefreshIn, db: Database = Depends(get_db)):
-    user = db.users.find_one({"_id": security.read_token(data.refresh_token, "refresh")})
+    claims = security.read_token(data.refresh_token, "refresh")
+    if db.revoked_tokens.find_one({"_id": claims["jti"]}):
+        raise security.fail(401, "INVALID_TOKEN", "Please log in again.")
+    user = db.users.find_one({"_id": claims["sub"]})
     if user is None or user["password_hash"] == "deleted":
         raise security.fail(401, "INVALID_TOKEN", "Please log in again.")
     return security.token_pair(user["_id"])
@@ -68,16 +73,14 @@ def me(user: dict = Depends(security.current_user)):
     }
 
 
-@router.post("/logout", status_code=501)
-def logout_placeholder():
-    """
-    PLACEHOLDER: implement refresh-token rotation/revocation storage and return 204.
-    Requirements: store a server-side refresh-token identifier or revocation list,
-    revoke the presented refresh token, revoke it on account deletion, and return a
-    consistent JSON error for missing or invalid refresh credentials.
-    """
-    raise security.fail(
-        501,
-        "NOT_IMPLEMENTED",
-        "Logout is not implemented yet. Implement refresh-token revocation before release.",
+@router.post("/logout", status_code=204)
+def logout(data: schemas.RefreshIn, db: Database = Depends(get_db)):
+    """Block this refresh token so it can never buy a new access token."""
+    claims = security.read_token(data.refresh_token, "refresh")
+    expires_at = datetime.fromtimestamp(claims["exp"], timezone.utc)
+    # upsert: logging out twice is harmless.
+    db.revoked_tokens.update_one(
+        {"_id": claims["jti"]},
+        {"$set": {"expires_at": expires_at}},
+        upsert=True,
     )
