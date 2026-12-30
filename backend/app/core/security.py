@@ -8,7 +8,7 @@ from fastapi.security import OAuth2PasswordBearer
 from pwdlib import PasswordHash
 from pymongo.database import Database
 
-from ..database.connection import get_db, now
+from ..database.connection import get_db, new_id, now
 from .config import settings
 
 hasher = PasswordHash.recommended()  # Argon2id
@@ -20,7 +20,7 @@ def fail(status: int, code: str, message: str) -> HTTPException:
 
 
 def make_token(user_id: str, kind: str, life: timedelta) -> str:
-    claims = {"sub": user_id, "kind": kind, "exp": now() + life}
+    claims = {"sub": user_id, "kind": kind, "jti": new_id(), "exp": now() + life}
     return jwt.encode(claims, settings.secret_key, algorithm="HS256")
 
 
@@ -32,19 +32,24 @@ def token_pair(user_id: str) -> dict:
     }
 
 
-def read_token(token: str, kind: str) -> str:
+def read_token(token: str, kind: str) -> dict:
     try:
-        claims = jwt.decode(token, settings.secret_key, algorithms=["HS256"])
+        claims = jwt.decode(
+            token,
+            settings.secret_key,
+            algorithms=["HS256"],
+            options={"require": ["sub", "jti", "exp"]},
+        )
     except jwt.InvalidTokenError:
         raise fail(401, "INVALID_TOKEN", "Please log in again.")
     if claims.get("kind") != kind:
         raise fail(401, "INVALID_TOKEN", "Please log in again.")
-    return claims["sub"]
+    return claims
 
 
 def current_user(token: str = Depends(bearer), db: Database = Depends(get_db)) -> dict:
-    user = db.users.find_one({"_id": read_token(token, "access")})
-    if user is None:
+    user = db.users.find_one({"_id": read_token(token, "access")["sub"]})
+    if user is None or user["password_hash"] == "deleted":
         raise fail(401, "INVALID_TOKEN", "Please log in again.")
     return user
 
