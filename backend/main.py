@@ -28,3 +28,7 @@ async def root():
     return {
         "message": "Backend is running!"
     }
+
+from routes.household import router as household_router
+
+app.include_router(household_router, prefix="/api/v1")
