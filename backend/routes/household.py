@@ -1,6 +1,7 @@
 from fastapi import APIRouter, status
 
 from controllers.household import create_house_hold
+from controllers.household import delete_house_hold
 from schemas.houseHold import HouseHoldCreate
 
 
@@ -19,4 +20,13 @@ async def create_house_hold_route(data: HouseHoldCreate):
     return await create_house_hold(
         data=data,
         user_id=user_id,
+    )
+
+@router.delete("/{household_id}/delete", status_code=status.HTTP_200_OK)
+async def delete_house_hold_route(household_id: str):
+    # TODO: AUTHENTICATION
+    # TODO: Check that the authenticated user is a parent of this household.
+
+    return await delete_house_hold(
+        household_id=household_id
     )
