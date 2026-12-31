@@ -1,12 +1,16 @@
 import time
 from collections import defaultdict
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, status
 from pymongo.database import Database
 
 from .. import schemas
 from ..core import security
 from ..database.connection import client, get_db, new_id, now
+from ..controllers.household import (
+    delete_household,
+    remove_household_member
+)
 
 router = APIRouter(prefix="/households", tags=["households"])
 attempts: dict[str, list[float]] = defaultdict(list)
@@ -81,7 +85,7 @@ def rotate_code(household_id: str, user: dict = Depends(security.current_user), 
     code = security.new_invite_code()
     db.households.update_one(
         {"_id": household_id},
-        {"$set": {"invite_code": security.hash_code(code), "updated_at": now()}},
+        {"$set": {"invite_code": code, "updated_at": now()}},
     )
     return {"invite_code": code}
 
@@ -120,42 +124,29 @@ def change_role(
     return {"member_id": member_id, "role": data.role}
 
 
-@router.delete("/{household_id}/delete", status_code=200)
-def delete_household(
+@router.delete("/{household_id}/delete", status_code=status.HTTP_200_OK)
+def delete_household_route(
     household_id: str,
     user: dict = Depends(security.current_user),
     db: Database = Depends(get_db),
 ):
-    # Only a parent can delete the household
-    security.require_member(
-        db,
-        user,
-        household_id,
-        parent=True,
+    return delete_household(
+        household_id=household_id,
+        user=user,
+        db=db,
     )
 
-    # Delete all household memberships
-    members_result = db.members.delete_many({
-        "household_id": household_id
-    })
 
-    # Delete the household
-    household_result = db.households.delete_one({
-        "_id": household_id
-    })
-
-    if household_result.deleted_count == 0:
-        raise security.fail(
-            404,
-            "HOUSEHOLD_NOT_FOUND",
-            "Household not found.",
-        )
-
-    return {
-        "success": True,
-        "message": "Household deleted successfully.",
-        "deleted": {
-            "household": household_result.deleted_count,
-            "members": members_result.deleted_count,
-        },
-    }
+@router.delete("/{household_id}/members/{member_id}/delete")
+def remove_member(
+    household_id: str,
+    member_id: str,
+    user: dict = Depends(security.current_user),
+    db: Database = Depends(get_db),
+):
+    return remove_household_member(
+        household_id=household_id,
+        member_id=member_id,
+        user=user,
+        db=db,
+    )
