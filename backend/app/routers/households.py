@@ -37,7 +37,7 @@ def create(data: schemas.HouseholdIn, user: dict = Depends(security.current_user
     house = {
         "_id": new_id(),
         "name": data.name,
-        "invite_code_hash": security.hash_code(code),
+        "invite_code": code,
         "created_by": user["_id"],
         "created_at": now(),
     }
@@ -63,7 +63,7 @@ def join(
         raise security.fail(429, "TOO_MANY_ATTEMPTS", "Wait ten minutes and try again.")
     attempts[user["_id"]] = recent + [time.time()]
 
-    house = db.households.find_one({"invite_code_hash": security.hash_code(data.code)})
+    house = db.households.find_one({"invite_code": data.code})
     if house is None:
         raise security.fail(404, "BAD_CODE", "This invitation code is not valid.")
 
@@ -81,7 +81,7 @@ def rotate_code(household_id: str, user: dict = Depends(security.current_user), 
     code = security.new_invite_code()
     db.households.update_one(
         {"_id": household_id},
-        {"$set": {"invite_code_hash": security.hash_code(code), "updated_at": now()}},
+        {"$set": {"invite_code": security.hash_code(code), "updated_at": now()}},
     )
     return {"invite_code": code}
 
@@ -120,11 +120,42 @@ def change_role(
     return {"member_id": member_id, "role": data.role}
 
 
-@router.delete("/{household_id}/members/{member_id}", status_code=501)
-def remove_member_placeholder(household_id: str, member_id: str):
-    """PLACEHOLDER: verify membership and enforce final-parent protection before removal."""
-    raise security.fail(
-        501,
-        "NOT_IMPLEMENTED",
-        "Membership removal is not implemented. Preserve history and protect the final parent.",
+@router.delete("/{household_id}/delete", status_code=200)
+def delete_household(
+    household_id: str,
+    user: dict = Depends(security.current_user),
+    db: Database = Depends(get_db),
+):
+    # Only a parent can delete the household
+    security.require_member(
+        db,
+        user,
+        household_id,
+        parent=True,
     )
+
+    # Delete all household memberships
+    members_result = db.members.delete_many({
+        "household_id": household_id
+    })
+
+    # Delete the household
+    household_result = db.households.delete_one({
+        "_id": household_id
+    })
+
+    if household_result.deleted_count == 0:
+        raise security.fail(
+            404,
+            "HOUSEHOLD_NOT_FOUND",
+            "Household not found.",
+        )
+
+    return {
+        "success": True,
+        "message": "Household deleted successfully.",
+        "deleted": {
+            "household": household_result.deleted_count,
+            "members": members_result.deleted_count,
+        },
+    }
