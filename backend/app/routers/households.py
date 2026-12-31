@@ -1,12 +1,16 @@
 import time
 from collections import defaultdict
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, status
 from pymongo.database import Database
 
 from .. import schemas
 from ..core import security
 from ..database.connection import client, get_db, new_id, now
+from ..controllers.household import (
+    delete_household,
+    remove_household_member
+)
 
 router = APIRouter(prefix="/households", tags=["households"])
 attempts: dict[str, list[float]] = defaultdict(list)
@@ -37,7 +41,7 @@ def create(data: schemas.HouseholdIn, user: dict = Depends(security.current_user
     house = {
         "_id": new_id(),
         "name": data.name,
-        "invite_code_hash": security.hash_code(code),
+        "invite_code": code,
         "created_by": user["_id"],
         "created_at": now(),
     }
@@ -63,7 +67,7 @@ def join(
         raise security.fail(429, "TOO_MANY_ATTEMPTS", "Wait ten minutes and try again.")
     attempts[user["_id"]] = recent + [time.time()]
 
-    house = db.households.find_one({"invite_code_hash": security.hash_code(data.code)})
+    house = db.households.find_one({"invite_code": data.code})
     if house is None:
         raise security.fail(404, "BAD_CODE", "This invitation code is not valid.")
 
@@ -81,7 +85,7 @@ def rotate_code(household_id: str, user: dict = Depends(security.current_user), 
     code = security.new_invite_code()
     db.households.update_one(
         {"_id": household_id},
-        {"$set": {"invite_code_hash": security.hash_code(code), "updated_at": now()}},
+        {"$set": {"invite_code": code, "updated_at": now()}},
     )
     return {"invite_code": code}
 
@@ -120,11 +124,29 @@ def change_role(
     return {"member_id": member_id, "role": data.role}
 
 
-@router.delete("/{household_id}/members/{member_id}", status_code=501)
-def remove_member_placeholder(household_id: str, member_id: str):
-    """PLACEHOLDER: verify membership and enforce final-parent protection before removal."""
-    raise security.fail(
-        501,
-        "NOT_IMPLEMENTED",
-        "Membership removal is not implemented. Preserve history and protect the final parent.",
+@router.delete("/{household_id}/delete", status_code=status.HTTP_200_OK)
+def delete_household_route(
+    household_id: str,
+    user: dict = Depends(security.current_user),
+    db: Database = Depends(get_db),
+):
+    return delete_household(
+        household_id=household_id,
+        user=user,
+        db=db,
+    )
+
+
+@router.delete("/{household_id}/members/{member_id}/delete")
+def remove_member(
+    household_id: str,
+    member_id: str,
+    user: dict = Depends(security.current_user),
+    db: Database = Depends(get_db),
+):
+    return remove_household_member(
+        household_id=household_id,
+        member_id=member_id,
+        user=user,
+        db=db,
     )
