@@ -1,6 +1,9 @@
 from fastapi import APIRouter, status
 
-from controllers.house_hold_member import join_house_hold
+from controllers.house_hold_member import (
+    join_house_hold,
+    get_house_hold_members,
+)
 from schemas.house_hold_member import HouseHoldJoin
 
 
@@ -20,4 +23,11 @@ async def join_house_hold_route(data: HouseHoldJoin):
     return await join_house_hold(
         data=data,
         user_id=user_id,
+    )
+
+@router.get("/{household_id}/members")
+async def get_house_hold_members_route(household_id: str):
+    # TODO: AUTHENTICATION
+    return await get_house_hold_members(
+        household_id=household_id,
     )
