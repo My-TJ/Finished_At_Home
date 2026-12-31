@@ -5,6 +5,8 @@ from pymongo.errors import DuplicateKeyError
 from .. import schemas, services
 from ..core import security
 from ..database.connection import get_db, new_id, now
+from ..controllers.item import update_item
+from ..controllers.item import deactivate_item
 
 router = APIRouter(tags=["items"])
 
@@ -100,21 +102,25 @@ def add_item(
     return {"id": item["_id"], "name": item["name"], "is_permanent": item["is_permanent"]}
 
 
-@router.patch("/items/{item_id}", status_code=501)
-def update_item_placeholder(item_id: str):
-    """PLACEHOLDER: implement parent-only item updates and normalized-name duplicate checks."""
-    raise security.fail(
-        501,
-        "NOT_IMPLEMENTED",
-        "Item editing is not implemented. Verify parent membership and normalized-name uniqueness.",
+@router.patch("/items/{item_id}")
+def edit_item(
+    item_id: str,
+    data: schemas.ItemIn,
+    user: dict = Depends(security.current_user),
+    db: Database = Depends(get_db),
+):
+    return update_item(
+        item_id=item_id,
+        data=data,
+        user=user,
+        db=db,
     )
 
 
-@router.delete("/items/{item_id}", status_code=501)
-def deactivate_item_placeholder(item_id: str):
-    """PLACEHOLDER: deactivate an item while preserving purchase and request history."""
-    raise security.fail(
-        501,
-        "NOT_IMPLEMENTED",
-        "Item deactivation is not implemented. Preserve history and deactivate only for a parent.",
-    )
+@router.delete("/items/{item_id}")
+def delete_item(
+    item_id: str,
+    user: dict = Depends(security.current_user),
+    db: Database = Depends(get_db),
+):
+    return deactivate_item(item_id, user, db)
